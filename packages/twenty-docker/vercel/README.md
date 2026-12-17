@@ -3,20 +3,18 @@
 `vercel.json` at the repo root runs the whole stack on Vercel:
 
 - `web` service: the server + frontend image on the Container Runtime, serving every path.
-- `worker` daemon: the same image running `yarn worker:prod`. It also runs DB migrations and registers cron jobs on start, so the web containers can skip them on cold starts.
+- `worker` daemon: the same image running `yarn worker:prod`. It also runs DB migrations and registers cron jobs on start, so web cold starts skip them. Daemons run only in production, so preview deployments have no worker.
 
-## Project environment variables
+`vercel-env.sh` maps Marketplace variables to Twenty's names at container start: Neon's `DATABASE_URL_UNPOOLED` to `PG_DATABASE_URL`, and Neon Object Storage's `AWS_*` variables to `STORAGE_S3_*`. Upstash already provides `REDIS_URL`.
+
+## Project environment variables set by hand
 
 | Variable | Value |
 | --- | --- |
-| `PORT` | `3000` (the port Twenty listens on) |
+| `PORT` | `3000` |
 | `SERVER_URL` | `https://crm.permit.io` |
-| `PG_DATABASE_URL` | Postgres connection string (Neon from the Vercel Marketplace) |
-| `REDIS_URL` | Redis connection string (`rediss://...`) |
-| `APP_SECRET`, `ENCRYPTION_KEY` | `openssl rand -base64 32` each; losing `ENCRYPTION_KEY` loses stored secrets |
+| `APP_SECRET` | `openssl rand -base64 32`; also encrypts stored secrets, so never rotate it casually |
+| `STORAGE_S3_NAME` | the Neon Object Storage bucket name |
 | `DISABLE_DB_MIGRATIONS`, `DISABLE_CRON_JOBS_REGISTRATION` | `true` (the worker overrides both) |
-| `STORAGE_TYPE` + `STORAGE_S3_*` | S3-compatible bucket for attachments; container disks are ephemeral |
 
-Daemons run only in production, so preview deployments have no worker.
-
-After merging upstream, run `sync-dockerfile.sh` to refresh `Dockerfile`.
+After merging upstream, run `sync-dockerfile.sh` to regenerate `Dockerfile`.
