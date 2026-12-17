@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "./",
+      "runtime": "container",
+      "entrypoint": "packages/twenty-docker/vercel/Dockerfile"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "web" } }],
+  "daemons": {
+    "worker": {
+      "root": "./",
+      "entrypoint": "packages/twenty-docker/vercel/Dockerfile",
+      "command": [
+        "sh",
+        "-c",
+        "DISABLE_DB_MIGRATIONS=false DISABLE_CRON_JOBS_REGISTRATION=false exec /app/entrypoint.sh yarn worker:prod"
+      ],
+      "instances": { "iad1": 1 },
+      "resources": { "requests": { "memory": "2Gi" } },
+      "terminationGracePeriodSeconds": 120
+    }
+  }
+}
