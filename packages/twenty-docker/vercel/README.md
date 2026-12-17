@@ -17,4 +17,4 @@
 | `STORAGE_S3_NAME` | the Neon Object Storage bucket name |
 | `DISABLE_DB_MIGRATIONS`, `DISABLE_CRON_JOBS_REGISTRATION` | `true` (the worker overrides both) |
 
-After merging upstream, run `sync-dockerfile.sh` to regenerate `Dockerfile`.
+After merging upstream, run `sync-dockerfile.sh` to regenerate `Dockerfile` (web) and `Dockerfile.worker` (server only, no frontend build).

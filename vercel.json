@@ -18,7 +18,7 @@
   "daemons": {
     "worker": {
       "root": "./",
-      "entrypoint": "packages/twenty-docker/vercel/Dockerfile",
+      "entrypoint": "packages/twenty-docker/vercel/Dockerfile.worker",
       "command": [
         "/app/vercel-env.sh",
         "sh",
