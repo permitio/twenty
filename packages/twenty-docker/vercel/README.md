@@ -3,7 +3,7 @@
 `vercel.json` at the repo root runs the whole stack on Vercel:
 
 - `web` service: the server + frontend image on the Container Runtime, serving every path.
-- `worker` daemon: the same image running `yarn worker:prod`. It also runs DB migrations and registers cron jobs on start, so web cold starts skip them. Daemons run only in production, so preview deployments have no worker.
+- `worker` daemon: the same image running `yarn worker:prod`. It also runs DB migrations and registers cron jobs on start, so web cold starts skip them. It also pings `/healthz` every 20s (`keep-warm.js`) because Twenty boots slower than Vercel's startup timeout, so an idle web service would fail the first request. Daemons run only in production, so preview deployments have no worker.
 
 `vercel-env.sh` maps Marketplace variables to Twenty's names at container start: Neon's `DATABASE_URL_UNPOOLED` to `PG_DATABASE_URL`, and Neon Object Storage's `AWS_*` variables to `STORAGE_S3_*`. Upstash already provides `REDIS_URL`.
 
