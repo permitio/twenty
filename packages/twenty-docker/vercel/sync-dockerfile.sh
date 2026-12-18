@@ -16,6 +16,7 @@ write_dockerfile() {
 FROM $base_stage AS twenty-vercel
 
 COPY --chmod=755 ./packages/twenty-docker/vercel/vercel-env.sh /app/vercel-env.sh
+COPY ./packages/twenty-docker/vercel/keep-warm.js /app/keep-warm.js
 
 ENTRYPOINT ["/app/vercel-env.sh", "/app/entrypoint.sh"]
 CMD ["node", "dist/main"]
